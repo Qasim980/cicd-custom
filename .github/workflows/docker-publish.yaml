@@ -6,6 +6,10 @@ on:
       - main
   workflow_dispatch:
 
+env:
+  IMAGE_NAME: abulqasim98/cicd-custom
+  IMAGE_TAG: ${{ github.sha }}
+
 jobs:
   build-and-publish:
     runs-on: ubuntu-latest
@@ -24,8 +28,11 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build and push Docker image
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v7
         with:
           context: .
           push: true
-          tags: ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+          build-args: APP_VERSION=${{ github.sha }}
+          tags: |
+            ${{ env.IMAGE_NAME }}:latest
+            ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
